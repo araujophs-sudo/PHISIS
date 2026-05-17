@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>HOME NEXUS — Painel de Controle</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-void: #03050a;
+    --bg-deep: #070d16;
+    --bg-panel: #0a1220;
+    --bg-card: #0d1829;
+    --bg-card-hover: #111f35;
+    --accent-cyan: #00d4ff;
+    --accent-blue: #0066ff;
+    --accent-teal: #00ffcc;
+    --accent-amber: #ffaa00;
+    --accent-red: #ff3355;
+    --accent-green: #00ff88;
+    --text-primary: #e8f4ff;
+    --text-secondary: #6a8fad;
+    --text-dim: #2a4060;
+    --border-dim: #0f2035;
+    --border-glow: #0a3a5a;
+    --glow-cyan: 0 0 20px rgba(0,212,255,0.3);
+    --glow-green: 0 0 20px rgba(0,255,136,0.3);
+    --glow-amber: 0 0 20px rgba(255,170,0,0.3);
+    --glow-red: 0 0 20px rgba(255,51,85,0.3);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg-void);
+    color: var(--text-primary);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* Grid noise background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at 60% 20%, rgba(0,102,255,0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 20% 80%, rgba(0,212,255,0.04) 0%, transparent 40%);
+    pointer-events: none;
+    z-index: 0;
+    animation: ambientShift 20s ease-in-out infinite alternate;
+  }
+
+  @keyframes ambientShift {
+    0% { transform: translate(0,0) rotate(0deg); }
+    100% { transform: translate(30px, 20px) rotate(2deg); }
+  }
+
+  /* ===== CONFIG MODAL ===== */
+  #config-overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(3,5,10,0.96);
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(12px);
+  }
+  #config-overlay.hidden { display: none; }
+
+  .config-box {
+    background: var(--bg-panel);
+    border: 1px solid var(--accent-cyan);
+    box-shadow: var(--glow-cyan), inset 0 0 60px rgba(0,212,255,0.03);
+    border-radius: 4px;
+    padding: 40px;
+    width: min(600px, 94vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+  }
+
+  .config-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+  }
+
+  .config-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    color: var(--accent-cyan);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .config-subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-bottom: 32px;
+    letter-spacing: 0.1em;
+  }
+
+  .config-section {
+    margin-bottom: 28px;
+  }
+
+  .config-section-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.65rem;
+    color: var(--accent-teal);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border-glow);
+  }
+
+  .config-field {
+    margin-bottom: 14px;
+  }
+
+  .config-field label {
+    display: block;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .config-field input, .config-field select {
+    width: 100%;
+    background: var(--bg-deep);
+    border: 1px solid var(--border-glow);
+    color: var(--text-primary);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.82rem;
+    padding: 10px 14px;
+    outline: none;
+    border-radius: 2px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .config-field input:focus, .config-field select:focus {
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 12px rgba(0,212,255,0.15);
+  }
+
+  .config-field select option { background: var(--bg-deep); }
+
+  .config-hint {
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    font-family: 'Share Tech Mono', monospace;
+    margin-top: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  .config-btn {
+    width: 100%;
+    padding: 14px;
+    background: transparent;
+    border: 1px solid var(--accent-cyan);
+    color: var(--accent-cyan);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .config-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent-cyan);
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+    z-index: -1;
+  }
+
+  .config-btn:hover { color: var(--bg-void); }
+  .config-btn:hover::before { transform: translateX(0); }
+
+  /* ===== HEADER ===== */
+  #app { position: relative; z-index: 1; padding: 16px 20px; min-height: 100vh; display: flex; flex-direction: column; gap: 16px; }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-dim);
+    border-left: 3px solid var(--accent-cyan);
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    width: 200px;
+    background: linear-gradient(90deg, transparent, rgba(0,212,255,0.04));
+    pointer-events: none;
+  }
+
+  .header-brand {
+    display: flex; align-items: center; gap: 14px;
+  }
+
+  .brand-icon {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--accent-cyan);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+
+  .brand-icon::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border: 1px solid rgba(0,212,255,0.3);
+  }
+
+  .brand-icon svg { width: 18px; height: 18px; fill: var(--accent-cyan); }
+
+  .brand-name {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: var(--text-primary);
+    letter-spacing: 0.2em;
+  }
+
+  .brand-name span { color: var(--accent-cyan); }
+
+  .header-meta {
+    text-align: right;
+  }
+
+  #clock {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    letter-spacing: 0.1em;
+    text-shadow: var(--glow-cyan);
+  }
+
+  #date-display {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .header-actions {
+    display: flex; gap: 10px; align-items: center;
+  }
+
+  .icon-btn {
+    width: 36px; height: 36px;
+    background: transparent;
+    border: 1px solid var(--border-glow);
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    font-size: 14px;
+  }
+
+  .icon-btn:hover {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    box-shadow: var(--glow-cyan);
+  }
+
+  /* ===== STATUS BAR ===== */
+  .status-bar {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 20px;
+    background: var(--bg-deep);
+    border: 1px solid var(--border-dim);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.1em;
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .status-dot.online { background: var(--accent-green); box-shadow: var(--glow-green); }
+  .status-dot.offline { background: var(--accent-red); }
+  .status-dot.pending { background: var(--accent-amber); }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .status-sep { color: var(--text-dim); }
+
+  /* ===== MAIN GRID ===== */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 320px;
+    grid-template-rows: auto auto;
+    gap: 14px;
+    flex: 1;
+  }
+
+  /* ===== PANEL BASE ===== */
+  .panel {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-dim);
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent-cyan), transparent);
+    opacity: 0.5;
+  }
+
+  .panel-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .panel-title::before {
+    content: '';
+    width: 3px; height: 12px;
+    background: var(--accent-cyan);
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .panel-count {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--text-dim);
+    margin-left: auto;
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== WEATHER PANEL ===== */
+  .weather-panel {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    padding: 20px;
+  }
+
+  .weather-main {
+    text-align: center;
+    padding: 20px 0 16px;
+    border-bottom: 1px solid var(--border-dim);
+  }
+
+  .weather-icon-big {
+    font-size: 3.5rem;
+    line-height: 1;
+    margin-bottom: 8px;
+    filter: drop-shadow(0 0 20px rgba(0,212,255,0.4));
+    animation: floatIcon 4s ease-in-out infinite;
+  }
+
+  @keyframes floatIcon {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .weather-temp {
+    font-family: 'Orbitron', monospace;
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--text-primary);
+    line-height: 1;
+  }
+
+  .weather-temp span {
+    font-size: 1.4rem;
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+
+  .weather-desc {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem;
+    color: var(--accent-cyan);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+
+  .weather-city {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.15em;
+    margin-top: 4px;
+    text-transform: uppercase;
+  }
+
+  .weather-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .weather-detail-item {
+    background: var(--bg-deep);
+    border: 1px solid var(--border-dim);
+    padding: 10px;
+    text-align: center;
+  }
+
+  .weather-detail-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.58rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .weather-detail-value {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--accent-teal);
+  }
+
+  .weather-forecast {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .forecast-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    background: var(--bg-deep);
+    border: 1px solid var(--border-dim);
+    font-family: 'Rajdhani', sans-serif;
+    transition: border-color 0.2s;
+  }
+
+  .forecast-row:hover { border-color: var(--border-glow); }
+
+  .forecast-day {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.1em;
+    width: 80px;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  .forecast-icon { font-size: 1.1rem; }
+
+  .forecast-temps {
+    display: flex; gap: 8px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+  }
+
+  .forecast-high { color: var(--accent-amber); }
+  .forecast-low { color: var(--text-secondary); }
+
+  .weather-loading {
+    text-align: center;
+    padding: 40px 0;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.1em;
+  }
+
+  /* ===== DEVICES PANEL ===== */
+  .devices-panel {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .devices-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 10px;
+  }
+
+  .device-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    padding: 14px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  .device-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent-cyan);
+    transform: scaleX(0);
+    transition: transform 0.3s;
+    transform-origin: left;
+  }
+
+  .device-card:hover { background: var(--bg-card-hover); border-color: var(--border-glow); }
+  .device-card:hover::after { transform: scaleX(1); }
+
+  .device-card.on {
+    border-color: var(--accent-cyan);
+    background: rgba(0, 212, 255, 0.06);
+    box-shadow: inset 0 0 20px rgba(0,212,255,0.05);
+  }
+
+  .device-card.on::after { transform: scaleX(1); }
+
+  .device-icon {
+    font-size: 1.6rem;
+    margin-bottom: 8px;
+    line-height: 1;
+    filter: grayscale(0.6);
+    transition: filter 0.2s;
+  }
+
+  .device-card.on .device-icon { filter: grayscale(0) drop-shadow(0 0 8px rgba(0,212,255,0.5)); }
+
+  .device-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .device-room {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .device-toggle {
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .toggle-switch {
+    width: 28px; height: 14px;
+    background: var(--bg-deep);
+    border: 1px solid var(--border-glow);
+    border-radius: 7px;
+    position: relative;
+    transition: all 0.25s;
+  }
+
+  .toggle-switch::after {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    transition: all 0.25s;
+  }
+
+  .device-card.on .toggle-switch {
+    background: rgba(0,212,255,0.2);
+    border-color: var(--accent-cyan);
+  }
+
+  .device-card.on .toggle-switch::after {
+    left: calc(100% - 10px);
+    background: var(--accent-cyan);
+    box-shadow: 0 0 6px var(--accent-cyan);
+  }
+
+  .device-status-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .device-card.on .device-status-text { color: var(--accent-cyan); }
+
+  .device-card.loading { opacity: 0.6; pointer-events: none; }
+
+  /* ===== SCENES PANEL ===== */
+  .scenes-panel {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .scenes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+  }
+
+  .scene-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    padding: 16px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .scene-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: radial-gradient(circle at 80% 20%, rgba(0,212,255,0.08), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .scene-card:hover { background: var(--bg-card-hover); border-color: var(--border-glow); }
+  .scene-card:hover::before { opacity: 1; }
+  .scene-card:active { transform: scale(0.98); }
+
+  .scene-icon { font-size: 1.8rem; }
+
+  .scene-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: 0.05em;
+  }
+
+  .scene-desc {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+  }
+
+  .scene-card.running {
+    border-color: var(--accent-amber);
+    animation: scenePulse 1s ease-in-out 3;
+  }
+
+  @keyframes scenePulse {
+    0%, 100% { box-shadow: none; }
+    50% { box-shadow: 0 0 20px rgba(255,170,0,0.3); }
+  }
+
+  /* ===== CAMERAS PANEL ===== */
+  .cameras-panel {
+    grid-column: 1 / 3;
+    grid-row: 2;
+  }
+
+  .cameras-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+  }
+
+  .camera-feed {
+    background: #000;
+    border: 1px solid var(--border-dim);
+    aspect-ratio: 16/9;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .camera-feed:hover { border-color: var(--accent-cyan); }
+
+  .camera-placeholder {
+    width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: repeating-linear-gradient(
+      45deg,
+      #050a12,
+      #050a12 4px,
+      #070d18 4px,
+      #070d18 8px
+    );
+  }
+
+  .camera-placeholder-icon { font-size: 1.8rem; opacity: 0.3; }
+
+  .camera-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(3,5,10,0.8) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .camera-label {
+    position: absolute;
+    bottom: 8px; left: 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.62rem;
+    color: var(--text-primary);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .camera-badge {
+    position: absolute;
+    top: 8px; right: 8px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    padding: 2px 6px;
+    border: 1px solid;
+  }
+
+  .camera-badge.live { color: var(--accent-red); border-color: var(--accent-red); background: rgba(255,51,85,0.1); }
+  .camera-badge.offline { color: var(--text-dim); border-color: var(--text-dim); }
+
+  .rec-dot {
+    display: inline-block;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--accent-red);
+    margin-right: 4px;
+    animation: pulse 1s ease-in-out infinite;
+  }
+
+  /* ===== CLIMATE PANEL ===== */
+  .climate-mini {
+    background: var(--bg-card);
+    border: 1px solid var(--border-dim);
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    transition: border-color 0.2s;
+    cursor: pointer;
+  }
+
+  .climate-mini:hover { border-color: var(--border-glow); }
+
+  .climate-mini-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-secondary);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .climate-mini-val {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent-teal);
+    text-shadow: var(--glow-green);
+  }
+
+  .climate-mini-icon { font-size: 1.6rem; }
+
+  /* ===== TOAST ===== */
+  #toast-container {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    z-index: 500;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .toast {
+    background: var(--bg-panel);
+    border: 1px solid var(--accent-cyan);
+    border-left: 3px solid var(--accent-cyan);
+    padding: 10px 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-primary);
+    letter-spacing: 0.08em;
+    box-shadow: var(--glow-cyan);
+    animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+    pointer-events: none;
+    max-width: 280px;
+  }
+
+  .toast.error { border-color: var(--accent-red); box-shadow: var(--glow-red); }
+  .toast.success { border-color: var(--accent-green); box-shadow: var(--glow-green); }
+
+  @keyframes toastIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes toastOut { from { opacity: 1; } to { opacity: 0; transform: translateX(20px); } }
+
+  /* ===== CLIMATE SECTION (inline) ===== */
+  .climate-section {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+    margin-top: 2px;
+  }
+
+  /* ===== LOADING SPINNER ===== */
+  .spinner {
+    width: 20px; height: 20px;
+    border: 2px solid var(--border-glow);
+    border-top-color: var(--accent-cyan);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ===== EMPTY STATE ===== */
+  .empty-state {
+    text-align: center;
+    padding: 30px 20px;
+    color: var(--text-secondary);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    border: 1px dashed var(--border-dim);
+  }
+
+  .empty-state .em-icon { font-size: 2rem; margin-bottom: 10px; opacity: 0.3; }
+
+  /* ===== SCANLINE EFFECT ===== */
+  .scanline {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: rgba(0,212,255,0.15);
+    z-index: 999;
+    pointer-events: none;
+    animation: scanline 8s linear infinite;
+  }
+
+  @keyframes scanline {
+    0% { top: -2px; }
+    100% { top: 100vh; }
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    .main-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .weather-panel { grid-column: 1 / 3; grid-row: auto; }
+    .cameras-panel { grid-column: 1 / 3; }
+    .devices-panel, .scenes-panel { grid-column: auto; grid-row: auto; }
+  }
+
+  @media (max-width: 600px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .weather-panel, .cameras-panel { grid-column: 1; }
+    #app { padding: 10px; gap: 10px; }
+  }
+
+  /* ===== BRIGHTNESS SLIDER ===== */
+  .brightness-row {
+    display: flex; align-items: center; gap: 8px; margin-top: 8px;
+  }
+  .brightness-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.58rem;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    width: 14px;
+  }
+  input[type=range].bright-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    height: 3px;
+    background: var(--border-glow);
+    outline: none;
+    border-radius: 2px;
+  }
+  input[type=range].bright-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--accent-cyan);
+    cursor: pointer;
+    box-shadow: 0 0 6px var(--accent-cyan);
+  }
+</style>
+</head>
+<body>
+
+<div class="scanline"></div>
+
+<!-- CONFIG OVERLAY -->
+<div id="config-overlay">
+  <div class="config-box">
+    <div class="config-title">⬡ HOME NEXUS</div>
+    <div class="config-subtitle">// INICIALIZAÇÃO DO SISTEMA — CONFIGURAR CREDENCIAIS</div>
+
+    <div class="config-section">
+      <div class="config-section-title">▸ Tuya IoT Platform</div>
+      <div class="config-field">
+        <label>Client ID</label>
+        <input type="text" id="cfg-client-id" placeholder="ex: abc123def456...">
+        <div class="config-hint">// iot.tuya.com → Cloud Projects → seu projeto → Overview</div>
+      </div>
+      <div class="config-field">
+        <label>Client Secret</label>
+        <input type="password" id="cfg-client-secret" placeholder="••••••••••••••••">
+      </div>
+      <div class="config-field">
+        <label>Região</label>
+        <select id="cfg-region">
+          <option value="us" selected>América (us) — us.iot.tuya.com</option>
+          <option value="eu">Europa (eu) — eu.iot.tuya.com</option>
+          <option value="cn">China (cn) — openapi.tuyacn.com</option>
+          <option value="in">Índia (in) — in.iot.tuya.com</option>
+        </select>
+      </div>
+      <div class="config-field">
+        <label>User ID da conta Tuya (opcional, para listar dispositivos)</label>
+        <input type="text" id="cfg-user-id" placeholder="ID do usuário vinculado ao projeto">
+        <div class="config-hint">// Em alguns projetos é necessário para GET /v1.0/iot-01/associated-users/devices</div>
+      </div>
+    </div>
+
+    <div class="config-section">
+      <div class="config-section-title">▸ Previsão do Tempo (Open-Meteo — gratuito)</div>
+      <div class="config-field">
+        <label>Cidade</label>
+        <input type="text" id="cfg-city" value="Rio de Janeiro">
+        <div class="config-hint">// Usando API Open-Meteo (sem chave necessária)</div>
+      </div>
+    </div>
+
+    <div class="config-section">
+      <div class="config-section-title">▸ Câmeras (RTSP / URLs de snapshot)</div>
+      <div class="config-field">
+        <label>Câmera 1 — Nome</label>
+        <input type="text" id="cfg-cam1-name" placeholder="Entrada">
+      </div>
+      <div class="config-field">
+        <label>Câmera 1 — URL da imagem (MJPEG ou JPEG snapshot)</label>
+        <input type="text" id="cfg-cam1-url" placeholder="http://192.168.1.x/snapshot.jpg">
+      </div>
+      <div class="config-field">
+        <label>Câmera 2 — Nome</label>
+        <input type="text" id="cfg-cam2-name" placeholder="Garagem">
+      </div>
+      <div class="config-field">
+        <label>Câmera 2 — URL</label>
+        <input type="text" id="cfg-cam2-url" placeholder="http://192.168.1.x/snapshot.jpg">
+      </div>
+      <div class="config-field">
+        <label>Câmera 3 — Nome</label>
+        <input type="text" id="cfg-cam3-name" placeholder="Quintal">
+      </div>
+      <div class="config-field">
+        <label>Câmera 3 — URL</label>
+        <input type="text" id="cfg-cam3-url" placeholder="http://192.168.1.x/snapshot.jpg">
+      </div>
+    </div>
+
+    <button class="config-btn" onclick="saveConfig()">▸ INICIALIZAR SISTEMA</button>
+    <div style="margin-top:12px; font-family:'Share Tech Mono',monospace; font-size:0.62rem; color:var(--text-dim); text-align:center; letter-spacing:0.1em;">
+      // Credenciais salvas localmente no navegador. Nenhum dado é enviado a terceiros.
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<!-- MAIN APP -->
+<div id="app">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">HOME <span>NEXUS</span></div>
+        <div style="font-family:'Share Tech Mono',monospace;font-size:0.6rem;color:var(--text-secondary);letter-spacing:0.15em;">SISTEMA DE CONTROLE RESIDENCIAL</div>
+      </div>
+    </div>
+    <div class="header-meta">
+      <div id="clock">--:--:--</div>
+      <div id="date-display">---</div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="refreshAll()" title="Atualizar tudo">↻</button>
+      <button class="icon-btn" onclick="openConfig()" title="Configurações">⚙</button>
+    </div>
+  </header>
+
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <div class="status-dot" id="tuya-dot" style="background:var(--text-dim)"></div>
+    <span id="tuya-status">TUYA: DESCONECTADO</span>
+    <span class="status-sep">|</span>
+    <div class="status-dot online"></div>
+    <span>CLIMA: ONLINE</span>
+    <span class="status-sep">|</span>
+    <span id="device-count">0 DISPOSITIVOS</span>
+    <span class="status-sep">|</span>
+    <span id="online-count">0 ONLINE</span>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main-grid">
+
+    <!-- DEVICES -->
+    <div class="panel devices-panel">
+      <div class="panel-title">
+        Dispositivos
+        <span class="panel-count" id="dev-count-badge">0/0</span>
+      </div>
+      <div class="devices-grid" id="devices-grid">
+        <div class="empty-state" style="grid-column:1/-1">
+          <div class="em-icon">⚡</div>
+          Configure as credenciais Tuya para carregar os dispositivos
+        </div>
+      </div>
+    </div>
+
+    <!-- SCENES -->
+    <div class="panel scenes-panel">
+      <div class="panel-title">Cenas / Rotinas</div>
+      <div class="scenes-grid" id="scenes-grid">
+        <div class="empty-state" style="grid-column:1/-1">
+          <div class="em-icon">✦</div>
+          Nenhuma cena configurada
+        </div>
+      </div>
+    </div>
+
+    <!-- WEATHER -->
+    <div class="panel weather-panel">
+      <div class="panel-title">Clima</div>
+      <div id="weather-content">
+        <div class="weather-loading"><div class="spinner"></div><br>Carregando...</div>
+      </div>
+    </div>
+
+    <!-- CAMERAS -->
+    <div class="panel cameras-panel">
+      <div class="panel-title">Câmeras</div>
+      <div class="cameras-grid" id="cameras-grid">
+        <div class="empty-state" style="grid-column:1/-1">
+          <div class="em-icon">📷</div>
+          Configure as URLs das câmeras no painel de configuração
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-grid -->
+</div><!-- /app -->
+
+<script>
+// ===== STATE =====
+let CONFIG = {};
+let TUYA_TOKEN = null;
+let TUYA_TOKEN_EXPIRY = 0;
+let DEVICES = [];
+let refreshInterval = null;
+
+const REGION_MAP = {
+  us: 'https://openapi.tuyaus.com',
+  eu: 'https://openapi.tuyaeu.com',
+  cn: 'https://openapi.tuyacn.com',
+  in: 'https://openapi.tuyain.com',
+};
+
+const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const MONTHS = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+// ===== CLOCK =====
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock').textContent = `${h}:${m}:${s}`;
+  const day = WEEKDAYS[now.getDay()];
+  const date = String(now.getDate()).padStart(2,'0');
+  const month = MONTHS[now.getMonth()];
+  const year = now.getFullYear();
+  document.getElementById('date-display').textContent = `${day}, ${date} ${month} ${year}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ===== TOAST =====
+function toast(msg, type = 'info') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+// ===== CONFIG =====
+function openConfig() {
+  document.getElementById('config-overlay').classList.remove('hidden');
+  // Pre-fill saved values
+  const saved = JSON.parse(localStorage.getItem('home_nexus_config') || '{}');
+  ['cfg-client-id','cfg-client-secret','cfg-region','cfg-user-id','cfg-city',
+   'cfg-cam1-name','cfg-cam1-url','cfg-cam2-name','cfg-cam2-url','cfg-cam3-name','cfg-cam3-url'].forEach(id => {
+    const el = document.getElementById(id);
+    const key = id.replace('cfg-','').replace(/-/g,'_');
+    if (el && saved[key]) el.value = saved[key];
+  });
+}
+
+function saveConfig() {
+  const cfg = {
+    client_id: document.getElementById('cfg-client-id').value.trim(),
+    client_secret: document.getElementById('cfg-client-secret').value.trim(),
+    region: document.getElementById('cfg-region').value,
+    user_id: document.getElementById('cfg-user-id').value.trim(),
+    city: document.getElementById('cfg-city').value.trim() || 'Rio de Janeiro',
+    cam1_name: document.getElementById('cfg-cam1-name').value.trim(),
+    cam1_url: document.getElementById('cfg-cam1-url').value.trim(),
+    cam2_name: document.getElementById('cfg-cam2-name').value.trim(),
+    cam2_url: document.getElementById('cfg-cam2-url').value.trim(),
+    cam3_name: document.getElementById('cfg-cam3-name').value.trim(),
+    cam3_url: document.getElementById('cfg-cam3-url').value.trim(),
+  };
+  localStorage.setItem('home_nexus_config', JSON.stringify(cfg));
+  CONFIG = cfg;
+  document.getElementById('config-overlay').classList.add('hidden');
+  toast('// Sistema inicializado', 'success');
+  initSystem();
+}
+
+// ===== INIT =====
+async function initSystem() {
+  loadWeather();
+  loadCameras();
+  if (CONFIG.client_id && CONFIG.client_secret) {
+    setTuyaStatus('pending', 'TUYA: AUTENTICANDO...');
+    try {
+      await getTuyaToken();
+      setTuyaStatus('online', 'TUYA: CONECTADO');
+      await loadDevices();
+      await loadScenes();
+    } catch(e) {
+      setTuyaStatus('offline', 'TUYA: ERRO DE AUTENTICAÇÃO');
+      toast('Erro Tuya: ' + e.message, 'error');
+    }
+  }
+  // Auto-refresh every 30s
+  if (refreshInterval) clearInterval(refreshInterval);
+  refreshInterval = setInterval(() => {
+    loadWeather();
+    if (TUYA_TOKEN) loadDevicesStatus();
+  }, 30000);
+}
+
+function setTuyaStatus(state, msg) {
+  const dot = document.getElementById('tuya-dot');
+  const txt = document.getElementById('tuya-status');
+  dot.className = 'status-dot ' + (state === 'online' ? 'online' : state === 'pending' ? 'pending' : 'offline');
+  if (state === 'pending') { dot.style.background = ''; } else { dot.style.background = ''; }
+  txt.textContent = msg;
+}
+
+// ===== TUYA AUTH =====
+async function getTuyaToken() {
+  const baseUrl = REGION_MAP[CONFIG.region || 'us'];
+  const t = Date.now();
+  const nonce = Math.random().toString(36).substring(2);
+  const stringToSign = CONFIG.client_id + t + nonce + 'GET\n\n\n/v1.0/token?grant_type=1';
+  
+  // HMAC-SHA256 via SubtleCrypto
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(CONFIG.client_secret),
+    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(stringToSign));
+  const sign = Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2,'0')).join('').toUpperCase();
+
+  const resp = await fetch(`${baseUrl}/v1.0/token?grant_type=1`, {
+    headers: {
+      'client_id': CONFIG.client_id,
+      'sign': sign,
+      'sign_method': 'HMAC-SHA256',
+      't': String(t),
+      'nonce': nonce,
+    }
+  });
+  const data = await resp.json();
+  if (!data.success) throw new Error(data.msg || 'Auth failed');
+  TUYA_TOKEN = data.result.access_token;
+  TUYA_TOKEN_EXPIRY = t + data.result.expire_time * 1000;
+  return TUYA_TOKEN;
+}
+
+async function tuyaRequest(path, method = 'GET', body = null) {
+  if (!TUYA_TOKEN || Date.now() > TUYA_TOKEN_EXPIRY - 60000) await getTuyaToken();
+  const baseUrl = REGION_MAP[CONFIG.region || 'us'];
+  const t = Date.now();
+  const nonce = Math.random().toString(36).substring(2);
+  const bodyHash = body ? await sha256(JSON.stringify(body)) : 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+  const stringToSign = CONFIG.client_id + TUYA_TOKEN + t + nonce + `${method}\n${bodyHash}\n\n${path}`;
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(CONFIG.client_secret),
+    { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(stringToSign));
+  const sign = Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2,'0')).join('').toUpperCase();
+
+  const opts = {
+    method,
+    headers: {
+      'client_id': CONFIG.client_id,
+      'access_token': TUYA_TOKEN,
+      'sign': sign,
+      'sign_method': 'HMAC-SHA256',
+      't': String(t),
+      'nonce': nonce,
+      'Content-Type': 'application/json',
+    }
+  };
+  if (body) opts.body = JSON.stringify(body);
+  const resp = await fetch(`${baseUrl}${path}`, opts);
+  return resp.json();
+}
+
+async function sha256(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+// ===== DEVICES =====
+async function loadDevices() {
+  let data;
+  try {
+    if (CONFIG.user_id) {
+      data = await tuyaRequest(`/v1.0/iot-01/associated-users/devices?uid=${CONFIG.user_id}&size=50`);
+    } else {
+      data = await tuyaRequest(`/v1.0/devices?page_size=50`);
+    }
+    if (!data.success) throw new Error(data.msg);
+    DEVICES = data.result?.devices || data.result?.list || data.result || [];
+    renderDevices();
+    updateCounts();
+  } catch(e) {
+    toast('Erro ao carregar dispositivos: ' + e.message, 'error');
+  }
+}
+
+async function loadDevicesStatus() {
+  if (!DEVICES.length) return;
+  for (const dev of DEVICES) {
+    try {
+      const r = await tuyaRequest(`/v1.0/devices/${dev.id}`);
+      if (r.success) {
+        const d = r.result;
+        dev.online = d.online;
+        const switchStatus = d.status?.find(s => s.code === 'switch' || s.code === 'switch_1');
+        if (switchStatus) dev._on = switchStatus.value;
+        // Update card UI
+        const card = document.querySelector(`[data-device-id="${dev.id}"]`);
+        if (card) {
+          card.className = 'device-card' + (dev._on ? ' on' : '');
+          const st = card.querySelector('.device-status-text');
+          if (st) st.textContent = dev._on ? 'LIGADO' : 'DESLIGADO';
+        }
+      }
+    } catch(e) {}
+  }
+  updateCounts();
+}
+
+function renderDevices() {
+  const grid = document.getElementById('devices-grid');
+  if (!DEVICES.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="em-icon">⚡</div>Nenhum dispositivo encontrado. Verifique o User ID.</div>`;
+    return;
+  }
+  grid.innerHTML = DEVICES.map(dev => {
+    const icon = getDeviceIcon(dev.category || dev.product_name || '');
+    const isOn = dev._on || false;
+    const room = dev.room_name || dev.sub_device_node_id || '—';
+    return `
+      <div class="device-card ${isOn ? 'on' : ''}" data-device-id="${dev.id}" onclick="toggleDevice('${dev.id}')">
+        <div class="device-icon">${icon}</div>
+        <div class="device-name" title="${dev.name}">${dev.name}</div>
+        <div class="device-room">${room}</div>
+        <div class="device-toggle">
+          <div class="toggle-switch"></div>
+          <span class="device-status-text">${isOn ? 'LIGADO' : 'DESLIGADO'}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function toggleDevice(deviceId) {
+  const card = document.querySelector(`[data-device-id="${deviceId}"]`);
+  if (!card) return;
+  card.classList.add('loading');
+  const isOn = card.classList.contains('on');
+  const newState = !isOn;
+  try {
+    const r = await tuyaRequest(`/v1.0/devices/${deviceId}/commands`, 'POST', {
+      commands: [{ code: 'switch_1', value: newState }]
+    });
+    if (r.success) {
+      card.className = 'device-card' + (newState ? ' on' : '');
+      const st = card.querySelector('.device-status-text');
+      if (st) st.textContent = newState ? 'LIGADO' : 'DESLIGADO';
+      const dev = DEVICES.find(d => d.id === deviceId);
+      if (dev) dev._on = newState;
+      updateCounts();
+      toast(`${newState ? '▶' : '■'} ${card.querySelector('.device-name').textContent} — ${newState ? 'LIGADO' : 'DESLIGADO'}`);
+    } else {
+      toast('Erro: ' + r.msg, 'error');
+    }
+  } catch(e) {
+    toast('Erro ao controlar dispositivo', 'error');
+  } finally {
+    card.classList.remove('loading');
+  }
+}
+
+function getDeviceIcon(cat) {
+  const c = (cat || '').toLowerCase();
+  if (c.includes('light') || c.includes('lamp') || c.includes('dj') || c.includes('luminaria') || c.includes('luz')) return '💡';
+  if (c.includes('switch') || c.includes('tomada') || c.includes('socket') || c.includes('outlet')) return '🔌';
+  if (c.includes('fan') || c.includes('ventilador')) return '💨';
+  if (c.includes('ac') || c.includes('air') || c.includes('condicionado') || c.includes('climate')) return '❄️';
+  if (c.includes('sensor') || c.includes('motion') || c.includes('movimento')) return '👁';
+  if (c.includes('curtain') || c.includes('blind') || c.includes('cortina')) return '🪟';
+  if (c.includes('lock') || c.includes('fechadura')) return '🔒';
+  if (c.includes('tv') || c.includes('remote')) return '📺';
+  if (c.includes('camera') || c.includes('câmera')) return '📷';
+  return '⚡';
+}
+
+function updateCounts() {
+  const total = DEVICES.length;
+  const on = DEVICES.filter(d => d._on).length;
+  document.getElementById('device-count').textContent = `${total} DISPOSITIVOS`;
+  document.getElementById('online-count').textContent = `${on} LIGADOS`;
+  document.getElementById('dev-count-badge').textContent = `${on}/${total}`;
+}
+
+// ===== SCENES =====
+async function loadScenes() {
+  // Built-in mock scenes + try to fetch from Tuya
+  const builtIn = [
+    { id: '_chegada', name: 'Chegada', icon: '🏠', desc: 'Luzes principais + AC' },
+    { id: '_saida', name: 'Saída', icon: '🚪', desc: 'Desligar tudo' },
+    { id: '_cinema', name: 'Cinema', icon: '🎬', desc: 'Dimmer baixo + TV' },
+    { id: '_dormir', name: 'Dormir', icon: '🌙', desc: 'Luzes off + AC noturno' },
+    { id: '_despertar', name: 'Despertar', icon: '☀️', desc: 'Luz gradual + café' },
+    { id: '_romance', name: 'Romance', icon: '🕯️', desc: 'Luz quente + música' },
+  ];
+
+  let scenesFromTuya = [];
+  try {
+    if (CONFIG.user_id) {
+      const r = await tuyaRequest(`/v1.0/homes/${CONFIG.user_id}/scenes`);
+      if (r.success && r.result) scenesFromTuya = r.result;
+    }
+  } catch(e) {}
+
+  const allScenes = [...builtIn, ...scenesFromTuya];
+  renderScenes(allScenes);
+}
+
+function renderScenes(scenes) {
+  const grid = document.getElementById('scenes-grid');
+  grid.innerHTML = scenes.map(s => `
+    <div class="scene-card" onclick="triggerScene('${s.id}', this)">
+      <div class="scene-icon">${s.icon || '✦'}</div>
+      <div class="scene-name">${s.name}</div>
+      <div class="scene-desc">${s.desc || s.name}</div>
+    </div>
+  `).join('');
+}
+
+async function triggerScene(sceneId, el) {
+  el.classList.add('running');
+  if (sceneId.startsWith('_')) {
+    // Built-in: show toast only (would need device mapping)
+    toast(`✦ Cena ativada: ${el.querySelector('.scene-name').textContent}`);
+  } else {
+    try {
+      const r = await tuyaRequest(`/v1.0/scenes/${sceneId}/trigger`, 'POST');
+      if (r.success) {
+        toast(`✦ Cena ativada: ${el.querySelector('.scene-name').textContent}`, 'success');
+      } else {
+        toast('Erro na cena: ' + r.msg, 'error');
+      }
+    } catch(e) {
+      toast('Erro ao ativar cena', 'error');
+    }
+  }
+  setTimeout(() => el.classList.remove('running'), 3000);
+}
+
+// ===== WEATHER (Open-Meteo — free, no key) =====
+async function loadWeather() {
+  const city = CONFIG.city || 'Rio de Janeiro';
+  try {
+    // Geocode city
+    const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=pt&format=json`);
+    const geoData = await geoRes.json();
+    if (!geoData.results?.length) { renderWeatherError('Cidade não encontrada'); return; }
+    const { latitude, longitude, name, country_code } = geoData.results[0];
+
+    // Weather
+    const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=5`);
+    const w = await wRes.json();
+    renderWeather(w, name, country_code);
+  } catch(e) {
+    renderWeatherError('Erro ao carregar clima');
+  }
+}
+
+function wmoIcon(code) {
+  if (code === 0) return '☀️';
+  if (code <= 2) return '⛅';
+  if (code <= 3) return '☁️';
+  if (code <= 48) return '🌫️';
+  if (code <= 57) return '🌧️';
+  if (code <= 67) return '🌧️';
+  if (code <= 77) return '❄️';
+  if (code <= 82) return '🌦️';
+  if (code <= 86) return '🌨️';
+  if (code <= 99) return '⛈️';
+  return '🌡️';
+}
+
+function wmoDesc(code) {
+  if (code === 0) return 'CÉU LIMPO';
+  if (code <= 2) return 'PARCIALMENTE NUBLADO';
+  if (code <= 3) return 'NUBLADO';
+  if (code <= 48) return 'NÉVOA';
+  if (code <= 57) return 'GAROA';
+  if (code <= 67) return 'CHUVA';
+  if (code <= 77) return 'NEVE';
+  if (code <= 82) return 'PANCADAS DE CHUVA';
+  if (code <= 86) return 'NEVE FORTE';
+  if (code <= 99) return 'TEMPESTADE';
+  return '—';
+}
+
+function renderWeather(w, city, country) {
+  const cur = w.current;
+  const daily = w.daily;
+  const now = new Date();
+
+  const forecastRows = [1,2,3,4].map(i => {
+    const d = new Date(daily.time[i]);
+    return `
+      <div class="forecast-row">
+        <span class="forecast-day">${WEEKDAYS[d.getDay()]}</span>
+        <span class="forecast-icon">${wmoIcon(daily.weather_code[i])}</span>
+        <div class="forecast-temps">
+          <span class="forecast-high">${Math.round(daily.temperature_2m_max[i])}°</span>
+          <span class="forecast-low">${Math.round(daily.temperature_2m_min[i])}°</span>
+        </div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('weather-content').innerHTML = `
+    <div class="weather-main">
+      <div class="weather-icon-big">${wmoIcon(cur.weather_code)}</div>
+      <div class="weather-temp">${Math.round(cur.temperature_2m)}<span>°C</span></div>
+      <div class="weather-desc">${wmoDesc(cur.weather_code)}</div>
+      <div class="weather-city">${city} · ${(country||'').toUpperCase()}</div>
+    </div>
+    <div class="weather-details">
+      <div class="weather-detail-item">
+        <div class="weather-detail-label">Sensação</div>
+        <div class="weather-detail-value">${Math.round(cur.apparent_temperature)}°</div>
+      </div>
+      <div class="weather-detail-item">
+        <div class="weather-detail-label">Umidade</div>
+        <div class="weather-detail-value">${cur.relative_humidity_2m}%</div>
+      </div>
+      <div class="weather-detail-item">
+        <div class="weather-detail-label">Vento</div>
+        <div class="weather-detail-value">${Math.round(cur.wind_speed_10m)}km/h</div>
+      </div>
+      <div class="weather-detail-item">
+        <div class="weather-detail-label">Precipit.</div>
+        <div class="weather-detail-value">${cur.precipitation}mm</div>
+      </div>
+    </div>
+    <div class="weather-forecast">${forecastRows}</div>
+  `;
+}
+
+function renderWeatherError(msg) {
+  document.getElementById('weather-content').innerHTML = `
+    <div class="weather-loading">${msg}</div>`;
+}
+
+// ===== CAMERAS =====
+function loadCameras() {
+  const cams = [];
+  for (let i = 1; i <= 3; i++) {
+    const name = CONFIG[`cam${i}_name`];
+    const url = CONFIG[`cam${i}_url`];
+    if (name || url) cams.push({ name: name || `Câmera ${i}`, url });
+  }
+
+  const grid = document.getElementById('cameras-grid');
+  if (!cams.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="em-icon">📷</div>Configure as URLs das câmeras no painel de configuração</div>`;
+    return;
+  }
+
+  grid.innerHTML = cams.map((cam, i) => {
+    if (cam.url) {
+      return `
+        <div class="camera-feed">
+          <img src="${cam.url}" style="width:100%;height:100%;object-fit:cover;"
+            onerror="this.parentElement.innerHTML=\`<div class='camera-placeholder'><div class='camera-placeholder-icon'>📷</div></div><div class='camera-overlay'></div><div class='camera-label'>${cam.name}</div><div class='camera-badge offline'>OFFLINE</div>\`"
+            onload="this.style.display='block'">
+          <div class="camera-overlay"></div>
+          <div class="camera-label">${cam.name}</div>
+          <div class="camera-badge live"><span class='rec-dot'></span>LIVE</div>
+        </div>`;
+    } else {
+      return `
+        <div class="camera-feed">
+          <div class="camera-placeholder"><div class="camera-placeholder-icon">📷</div></div>
+          <div class="camera-overlay"></div>
+          <div class="camera-label">${cam.name}</div>
+          <div class="camera-badge offline">SEM URL</div>
+        </div>`;
+    }
+  }).join('');
+}
+
+// ===== REFRESH ALL =====
+async function refreshAll() {
+  toast('↻ Atualizando...');
+  loadWeather();
+  if (TUYA_TOKEN) {
+    await loadDevicesStatus();
+  }
+}
+
+// ===== BOOT =====
+window.addEventListener('DOMContentLoaded', () => {
+  // Credenciais pré-configuradas
+  const DEFAULT_CONFIG = {
+    client_id: 'ystmqq4t9fayu3gds99n',
+    client_secret: '2f540ab684514a5389f131cc568b0d85',
+    region: 'us',
+    user_id: 'az1718581671834r6mma',
+    city: 'Rio de Janeiro',
+    cam1_name: '', cam1_url: '',
+    cam2_name: '', cam2_url: '',
+    cam3_name: '', cam3_url: '',
+  };
+
+  const saved = localStorage.getItem('home_nexus_config');
+  if (saved) {
+    CONFIG = JSON.parse(saved);
+  } else {
+    CONFIG = DEFAULT_CONFIG;
+    localStorage.setItem('home_nexus_config', JSON.stringify(CONFIG));
+  }
+  document.getElementById('config-overlay').classList.add('hidden');
+  initSystem();
+});
+</script>
+</body>
+</html>
